@@ -1,115 +1,45 @@
-# Vier gewinnt – C++
+# Vier gewinnt – C++ mit Windows-Oberfläche
 
-## Projektbeschreibung
+Objektorientiertes „Vier gewinnt" für 2 bis 4 Spieler mit grafischer Oberfläche (Win32-API, keine Zusatzbibliothek).
 
-Bei diesem Projekt handelt es sich um die Entwicklung eines objektorientierten Konsolenspiels **Vier gewinnt in C++**.
+## Funktionen
 
-Das Spiel orientiert sich am bekannten Gesellschaftsspiel Vier gewinnt. Ziel ist es, durch geschicktes Platzieren der eigenen Spielsteine vier gleichfarbige Steine in einer horizontalen, vertikalen oder diagonalen Reihe zu verbinden.
+- Hauptmenü: Neues Spiel, Spiel laden, Highscore anzeigen, Beenden
+- 2–4 Spieler mit Namen (leer und doppelt wird abgelehnt); Spielfeld wächst mit: 7×6, 9×8, 11×10
+- Spielstein per Mausklick auf eine Spalte (Vorschau des Steins beim Darüberfahren)
+- Gewinn (horizontal, vertikal, diagonal – die Gewinnreihe wird markiert) und Unentschieden werden erkannt
+- Volle Spalten werden abgelehnt, der Spieler bleibt dran
+- **Menü am Spielende:** Sieg im Highscore speichern? Spiel speichern? Neue Runde oder Hauptmenü?
+- **Speichern:** Alle Spielstände stehen in `data/SavedGames.txt` (jeder Eintrag wird angehängt). Speichern ist
+  jederzeit über „Spiel speichern" möglich und wird beim Verlassen eines laufenden Spiels angeboten.
+- **Laden:** Liste aller gespeicherten Spiele; laufende Spiele werden fortgesetzt, beendete nur angezeigt.
+- Highscore in `data/highscore.txt`: Siege absteigend, bei Gleichstand alphabetisch
 
-Neben der eigentlichen Spiellogik umfasst das Projekt eine Menüführung, eine dynamische Spielfeldgröße, eine Gewinnprüfung sowie Funktionen zum Speichern und Laden von Spielständen und eine dauerhafte Highscore-Verwaltung.
+## Bauen und starten
 
+Voraussetzung: g++ (MSYS2 UCRT64). Im Projektordner:
 
-## Spielfunktionen
+```
+./build.sh
+./vier_gewinnt.exe
+```
 
+Starten aus dem Projektordner, damit `data/` dort angelegt wird. Tests der Spiellogik: `./build_tests.sh`.
 
-### 1. Hauptmenü
-
-Ein übersichtliches Hauptmenü ermöglicht den Zugriff auf sämtliche Spielfunktionen.
-
-Geplante Menüoptionen:
-
-1. Neues Spiel starten
-2. Anzahl der Spieler festlegen
-3. Spielernamen eingeben
-4. Spiel speichern
-5. Spiel laden
-6. Highscore anzeigen
-0. Programm beenden
-
-### 2. Spielerverwaltung
-
-- Unterstützung von 2 bis 4 menschlichen Spielern.
-- Individuelle Eingabe der Spielernamen.
-- Jeder Spieler erhält ein eigenes Spielsymbol.
-- Automatischer Wechsel zwischen den Spielern.
-- Verwaltung der gewonnenen Spiele.
-
-### 3. Dynamisches Spielfeld
-
-Die Spielfeldgröße passt sich automatisch an die Anzahl der Spieler an.
-
-| Spieler | Spalten | Reihen |
-|:---:|:---:|:---:|
-| 2 | 7 | 6 |
-| 3 | 9 | 8 |
-| 4 | 11 | 10 |
-
-Für jeden zusätzlichen Spieler werden zwei Reihen und zwei Spalten ergänzt.
-
-### 4. Spiellogik und Gewinnprüfung
-
-Das Programm überprüft nach jedem Spielzug, ob ein Spieler gewonnen hat.
-
-Dabei werden vier zusammenhängende Spielsteine in folgenden Richtungen erkannt:
-
-- Horizontal
-- Vertikal
-- Diagonal aufsteigend
-- Diagonal absteigend
-
-Zusätzlich werden folgende Situationen behandelt:
-
-- Unentschieden bei vollständig gefülltem Spielfeld.
-- Ungültige Eingaben.
-- Bereits vollständig gefüllte Spalten.
-- Verhinderung ungültiger Spielzüge.
-
-### 5. Spielstand speichern und laden
-
-Ein laufendes Spiel soll in einer Textdatei gespeichert und zu einem späteren Zeitpunkt fortgesetzt werden können.
-
-Gespeichert werden unter anderem:
-
-- Spieleranzahl und Spielernamen
-- Spielersymbole
-- Aktueller Spieler
-- Spielfeldgröße
-- Inhalt sämtlicher Spielfeldzellen
-- Version des Dateiformats
-
-
-## 🏗️ Objektorientierter Aufbau
-
-Das Programm wird konsequent objektorientiert entwickelt.
-
-Die einzelnen Aufgabenbereiche sollen auf verschiedene Klassen verteilt werden.
-
-Geplante Klassen:
+## Klassen
 
 | Klasse | Verantwortlichkeit |
 |---|---|
-| Player | Verwaltung der Spieler und ihrer Daten |
-| Board | Verwaltung und Darstellung des Spielfelds |
-| Game | Steuerung des Spielablaufs und der Spielregeln |
-| Menu | Darstellung und Steuerung des Hauptmenüs |
-| Highscore | Verwaltung und Sortierung der Spielergebnisse |
+| Player | Name, Symbol, Siege |
+| Board | Spielfeld, Einwurf, Gewinn-/Voll-Prüfung, Feldgröße nach Spielerzahl |
+| Game | Spielregeln und Zustand (läuft / gewonnen / unentschieden), ohne Ein-/Ausgabe |
+| Highscore | Siege pro Name laden, speichern, sortieren |
+| SaveManager | Mehrere Spielstände in `SavedGames.txt` schreiben und geprüft lesen |
+| Input | Hilfsfunktionen (trim, parseInt) |
+| main.cpp | Fenster (Win32): Menü, Spieler-Einrichtung, gezeichnetes Spielfeld, Laden, Highscore |
 
-Die genaue Klassenstruktur wird während der Entwicklung weiter ausgearbeitet.
+## Format von SavedGames.txt
 
-Das Repository wird im weiteren Projektverlauf übersichtlich strukturiert.
-
-Verzeichnisse:
-
-- `src/` – C++-Quelldateien
-- `include/` – Header-Dateien
-- `data/` – Beispiel-Spielstände und gespeicherte Daten
-- `docs/` – Projektdokumentation und KI-Prompts
-- `tests/` – Testfälle
-
-**Aktueller Stand:** Projektstart / Einrichtung des GitHub-Repositories.
-
-Die Implementierung des Spiels hat noch nicht begonnen.
-
-Geplante weitere Schritte:
-
-1. GitHub-Repository
+Jeder Eintrag: `VIERGEWINNT`, Version `2`, Titel, Status (`R` läuft / `W <Index>` gewonnen / `D` unentschieden),
+Spieleranzahl, je Spieler `<Symbol> <Name>`, aktueller Spieler, `<Reihen> <Spalten>`, eine Zeile pro Feldreihe, `END`.
+Beschädigte Einträge werden übersprungen und gemeldet, die übrigen bleiben ladbar.

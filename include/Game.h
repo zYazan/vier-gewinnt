@@ -2,35 +2,46 @@
 #define GAME_H
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "Board.h"
-#include "Highscore.h"
 #include "Player.h"
 
-// Steuert den Spielablauf: Zuege abfragen, Spieler wechseln, Spielende erkennen.
+// Die Spielregeln ohne jede Ein-/Ausgabe: Zuege ausfuehren, Spieler wechseln, Spielende erkennen.
+// Die Oberflaeche (Qt) fragt nur ab und ruft play() auf.
 class Game {
 public:
-    enum class Result { Finished, Paused };
+    enum class State { Running, Won, Draw };
+    enum class MoveResult { Invalid, Ok, Won, Draw };
 
 private:
     std::vector<Player> players;
     Board board;
-    int currentPlayer; // Index in players
+    int currentPlayer;   // Index in players
+    State state;
+    int winner;          // Index des Siegers, -1 wenn keiner
+    std::vector<std::pair<int, int>> winLine;
 
-    int askColumn(const Player& player) const; // 0-basierte Spalte oder -1 = zurueck ins Menue
+    void updateWinLine();
 
 public:
     // Neues Spiel: Symbole werden automatisch vergeben.
     explicit Game(const std::vector<std::string>& names);
-    // Geladenes Spiel: Spieler, Feld und aktueller Spieler kommen aus der Datei.
-    Game(const std::vector<Player>& players, const Board& board, int currentPlayer);
+    // Geladenes Spiel (laufend oder beendet).
+    Game(const std::vector<Player>& players, const Board& board, int currentPlayer,
+         State state = State::Running, int winner = -1);
 
-    Result play(Highscore& highscore);
+    // Wirft einen Stein des aktuellen Spielers (column 0-basiert). Invalid = nichts passiert.
+    MoveResult play(int column);
 
     const std::vector<Player>& getPlayers() const;
     const Board& getBoard() const;
     int getCurrentPlayer() const;
+    State getState() const;
+    int getWinner() const;
+    bool isFinished() const;
+    const std::vector<std::pair<int, int>>& getWinLine() const;
 };
 
 #endif

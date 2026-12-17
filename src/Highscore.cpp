@@ -1,22 +1,21 @@
 #include "Highscore.h"
 
 #include <algorithm>
+#include <filesystem>
 #include <fstream>
-#include <iomanip>
-#include <iostream>
 
 #include "Input.h"
 
-Highscore::Highscore(const std::string& filename) : filename(filename) {}
+Highscore::Highscore(const std::string& filename) : filename(filename), skippedLines(0) {}
 
 // Dateiformat: pro Zeile "<Siege> <Name>", zum Beispiel "8 Mia".
 bool Highscore::load() {
     entries.clear();
+    skippedLines = 0;
     std::ifstream in(filename);
     if (!in.is_open()) {
         return false;
     }
-    int skipped = 0;
     std::string line;
     while (std::getline(in, line)) {
         line = Input::trim(line);
@@ -31,7 +30,7 @@ bool Highscore::load() {
         }
         if (space == std::string::npos || name.empty() ||
             !Input::parseInt(line.substr(0, space), wins)) {
-            ++skipped;                      // beschaedigte Zeile ueberspringen
+            ++skippedLines;                 // beschaedigte Zeile ueberspringen
             continue;
         }
         bool found = false;
@@ -45,14 +44,15 @@ bool Highscore::load() {
             entries.push_back({name, wins});
         }
     }
-    if (skipped > 0) {
-        std::cout << "Hinweis: " << skipped
-                  << " beschädigte Zeile(n) in der Highscore-Datei wurden ignoriert.\n";
-    }
     return true;
 }
 
 bool Highscore::save() const {
+    std::filesystem::path path(filename);
+    if (path.has_parent_path()) {
+        std::error_code ec;
+        std::filesystem::create_directories(path.parent_path(), ec);
+    }
     std::ofstream out(filename);
     if (!out.is_open()) {
         return false;
@@ -73,27 +73,15 @@ void Highscore::addWin(const std::string& name) {
     entries.push_back({name, 1});
 }
 
-void Highscore::display() const {
-    std::cout << "\n========================================\n";
-    std::cout << " HIGHSCORE\n";
-    std::cout << "========================================\n";
-    if (entries.empty()) {
-        std::cout << "Noch keine Einträge.\n";
-        return;
-    }
-    std::vector<Entry> sorted = entries;    // Kopie, damit die Originalreihenfolge bleibt
-    std::sort(sorted.begin(), sorted.end(), [](const Entry& a, const Entry& b) {
+std::vector<Highscore::Entry> Highscore::sorted() const {
+    std::vector<Entry> result = entries;    // Kopie, damit die Originalreihenfolge bleibt
+    std::sort(result.begin(), result.end(), [](const Entry& a, const Entry& b) {
         if (a.wins != b.wins) {
             return a.wins > b.wins;         // mehr Siege zuerst
         }
         return a.name < b.name;             // Gleichstand: alphabetisch
     });
-    std::cout << std::left << std::setw(6) << "Rang" << std::setw(24) << "Spieler"
-              << "Siege\n";
-    int rank = 1;
-    for (const Entry& e : sorted) {
-        std::cout << std::left << std::setw(6) << rank << std::setw(24) << e.name
-                  << e.wins << "\n";
-        ++rank;
-    }
+    return result;
 }
+
+int Highscore::getSkippedLines() const { return skippedLines; }

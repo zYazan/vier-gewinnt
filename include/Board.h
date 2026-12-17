@@ -1,6 +1,7 @@
 #ifndef BOARD_H
 #define BOARD_H
 
+#include <utility>
 #include <vector>
 
 // Das Spielfeld. Zeile 0 ist OBEN, die letzte Zeile ist UNTEN.
@@ -17,9 +18,11 @@ public:
     explicit Board(int playerCount);
 
     bool placeToken(int column, char symbol); // column ist 0-basiert
-    void display() const;
-    bool checkWin(char symbol) const;
     bool isFull() const;
+    bool checkWin(char symbol) const;
+
+    // Die vier (oder mehr) Felder der Gewinnreihe als (Zeile, Spalte); leer, wenn es keine gibt.
+    std::vector<std::pair<int, int>> findWinLine(char symbol) const;
 
     int getRows() const;
     int getColumns() const;

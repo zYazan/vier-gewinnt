@@ -1,11 +1,5 @@
 #include "Board.h"
 
-#include <iomanip>
-#include <iostream>
-#include <string>
-
-#include "Color.h"
-
 // Zentrale Berechnung der Feldgroesse:
 // Spalten = 7 + 2 * (Spieler - 2), Reihen = 6 + 2 * (Spieler - 2)
 Board::Board(int playerCount)
@@ -47,24 +41,6 @@ bool Board::placeToken(int column, char symbol) {
     return false;                               // Spalte voll
 }
 
-// Jede Zelle ist 3 Zeichen breit. setw geht hier nicht, weil die Farbcodes mitzaehlen
-// wuerden. Deshalb: zwei Leerzeichen und dann das (eingefaerbte) Zeichen.
-void Board::display() const {
-    std::cout << "\n";
-    for (int c = 1; c <= columns; ++c) {        // Spaltennummern fuer den Spieler (1-basiert)
-        std::cout << std::setw(3) << c;
-    }
-    std::cout << "\n";
-    for (int r = 0; r < rows; ++r) {
-        for (int c = 0; c < columns; ++c) {
-            char cell = grid[r][c];
-            std::cout << "  " << Color::paint(std::string(1, cell), cell);
-        }
-        std::cout << "\n";
-    }
-    std::cout << std::string(columns * 3, '-') << "\n";
-}
-
 // Unentschieden-Pruefung: Ist die oberste Zeile ueberall belegt, ist das Feld voll.
 bool Board::isFull() const {
     for (int c = 0; c < columns; ++c) {
@@ -77,7 +53,8 @@ bool Board::isFull() const {
 
 // Prueft von jedem Feld aus vier Richtungen: rechts, runter, diagonal runter-rechts,
 // diagonal runter-links. Die Gegenrichtungen sind damit automatisch abgedeckt.
-bool Board::checkWin(char symbol) const {
+// Gibt die Felder der ersten gefundenen Vierer-Reihe zurueck (fuer die Hervorhebung in der GUI).
+std::vector<std::pair<int, int>> Board::findWinLine(char symbol) const {
     const int dRow[4] = {0, 1, 1, 1};
     const int dCol[4] = {1, 0, 1, -1};
 
@@ -93,17 +70,22 @@ bool Board::checkWin(char symbol) const {
                 if (endRow < 0 || endRow >= rows || endCol < 0 || endCol >= columns) {
                     continue;
                 }
-                int count = 1;
-                for (int k = 1; k < 4; ++k) {
-                    if (grid[r + k * dRow[d]][c + k * dCol[d]] == symbol) {
-                        ++count;
+                std::vector<std::pair<int, int>> line;
+                for (int k = 0; k < 4; ++k) {
+                    int rr = r + k * dRow[d];
+                    int cc = c + k * dCol[d];
+                    if (grid[rr][cc] != symbol) {
+                        break;
                     }
+                    line.emplace_back(rr, cc);
                 }
-                if (count == 4) {
-                    return true;
+                if (line.size() == 4) {
+                    return line;
                 }
             }
         }
     }
-    return false;
+    return {};
 }
+
+bool Board::checkWin(char symbol) const { return !findWinLine(symbol).empty(); }

@@ -1,8 +1,6 @@
 #include "Input.h"
 
 #include <cctype>
-#include <cstdlib>
-#include <iostream>
 
 namespace Input {
 
@@ -31,29 +29,6 @@ bool parseInt(const std::string& text, int& result) {
     }
     result = std::stoi(text);
     return true;
-}
-
-std::string readLine(const std::string& prompt) {
-    std::cout << prompt;
-    std::string line;
-    if (!std::getline(std::cin, line)) {
-        std::cout << "\nEingabe beendet. Programm wird beendet.\n";
-        std::exit(0);
-    }
-    return line;
-}
-
-int readInt(const std::string& prompt, int lo, int hi) {
-    while (true) {
-        int value = 0;
-        if (!parseInt(trim(readLine(prompt)), value)) {
-            std::cout << "Ungültige Eingabe: Bitte eine ganze Zahl eingeben.\n";
-        } else if (value < lo || value > hi) {
-            std::cout << "Die Zahl muss zwischen " << lo << " und " << hi << " liegen.\n";
-        } else {
-            return value;
-        }
-    }
 }
 
 }
